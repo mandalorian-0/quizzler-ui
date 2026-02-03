@@ -3,21 +3,23 @@ from quiz_brain import QuizBrain
 from functools import partial
 
 THEME_COLOR = "#375362"
-FONT = ("Arial", 20, "italic")
+S_FONT = ("Arial", 10, "bold")
+Q_FONT = ("Arial", 20, "italic")
 
 class QuizInterface:
 
     def __init__(self, quiz_brain: QuizBrain):
         self.quiz = quiz_brain
+        self.score = 0
         self.window = tk.Tk()
         self.window.title("Quizzler")
 
         self.window.config(bg=THEME_COLOR, padx=20, pady=20)
 
         # score label
-        self.label = tk.Label(text=f"Score: {0}")
-        self.label.config(foreground="white", bg=THEME_COLOR, padx=20, pady=20)
-        self.label.grid(row=0, column=1)
+        self.score_label = tk.Label(text=f"Score: {self.score}", font=S_FONT)
+        self.score_label.config(foreground="white", bg=THEME_COLOR, padx=20, pady=20)
+        self.score_label.grid(row=0, column=1)
 
         # question frame
         self.canvas = tk.Canvas(width=400, height=350)
@@ -25,7 +27,7 @@ class QuizInterface:
         self.question_text = self.canvas.create_text(200, 175, fill=THEME_COLOR,
                                                     width=380, 
                                                     text="Question Placeholder", 
-                                                    font=FONT)
+                                                    font=Q_FONT)
         self.canvas.config(bg="white", border=0, highlightthickness=0)
         self.canvas.grid(row=1, column=0, columnspan=2, padx=20, pady=20)
 
@@ -51,6 +53,7 @@ class QuizInterface:
         self.canvas.itemconfig(self.question_text, fill="white")
 
         self.canvas.config(bg="green" if result else "red")
+        self.score_label.config(text=f"Score: {self.score}")
 
         self.timer_id = self.window.after(300, self.reset_canvas_bg)
 
@@ -60,8 +63,12 @@ class QuizInterface:
 
     def check_player_answer(self, answer: str):
         is_right = self.quiz.check_answer(answer)
-
+        self.update_score(is_right)
         self.provide_feedback(is_right)
+
+    def update_score(self, is_right_question: bool):
+        if is_right_question:
+            self.score += 1
 
     def reset_canvas_bg(self):
         self.canvas.config(bg="white")
