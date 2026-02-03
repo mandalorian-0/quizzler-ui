@@ -58,18 +58,25 @@ class QuizInterface:
         self.timer_id = self.window.after(300, self.reset_canvas_bg)
 
     def get_next_question(self):
-        q_text = self.quiz.next_question()
-        self.canvas.itemconfig(self.question_text, text=q_text)
+        if self.quiz.still_has_questions():
+            q_text = self.quiz.next_question()
+            self.canvas.itemconfig(self.question_text, text=q_text)
+        else:
+            self.show_quiz_results()
 
     def check_player_answer(self, answer: str):
         is_right = self.quiz.check_answer(answer)
         self.update_score(is_right)
         self.provide_feedback(is_right)
 
-    def update_score(self, is_right_question: bool):
-        if is_right_question:
+    def update_score(self, is_right: bool):
+        if is_right:
             self.score += 1
 
+    def show_quiz_results(self):
+        self.canvas.itemconfig(self.question_text, text=f"End of Quiz\nScore: {self.score}")
+        self.disable_buttons()
+        
     def reset_canvas_bg(self):
         self.canvas.config(bg="white")
         self.canvas.itemconfig(self.question_text, fill=THEME_COLOR)
@@ -81,3 +88,7 @@ class QuizInterface:
         if self.timer_id is not None:
             self.window.after_cancel(self.timer_id)
             self.timer_id = None
+
+    def disable_buttons(self):
+        self.true_btn.config(state="disable")
+        self.false_btn.config(state="disable")
