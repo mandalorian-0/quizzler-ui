@@ -1,12 +1,13 @@
 import tkinter as tk
-
+from quiz_brain import QuizBrain
 
 THEME_COLOR = "#375362"
 FONT = ("Arial", 20, "italic")
 
 class QuizInterface:
 
-    def __init__(self):
+    def __init__(self, quiz_brain: QuizBrain):
+        self.quiz = quiz_brain
         self.window = tk.Tk()
         self.window.title("Quizzler")
 
@@ -20,7 +21,8 @@ class QuizInterface:
         # question frame
         self.canvas = tk.Canvas(width=400, height=350)
 
-        self.question_text = self.canvas.create_text(200, 175, fill=THEME_COLOR, 
+        self.question_text = self.canvas.create_text(200, 175, fill=THEME_COLOR,
+                                                    width=380, 
                                                     text="Question Placeholder", 
                                                     font=FONT)
         self.canvas.config(bg="white")
@@ -37,5 +39,10 @@ class QuizInterface:
                                    border=0, bg=THEME_COLOR)
         self.false_btn.grid(row=2, column=1, padx=20, pady=20)
 
+        self.get_next_question()
 
         self.window.mainloop()
+
+    def get_next_question(self):
+        q_text = self.quiz.next_question()
+        self.canvas.itemconfig(self.question_text, text=q_text)
